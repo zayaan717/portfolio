@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BaKwAsS CaFe — Live Demo</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#8B4513;
+  --secondary:#D4AF37;
+  --accent:#FF6B6B;
+  --light:#F8F4E9;
+  --dark:#2C2920;
+  --success:#28a745;
+  --gray:#6c757d;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:var(--light);color:var(--dark);line-height:1.5}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+
+/* Header */
+header{background:var(--dark);position:sticky;top:0;z-index:1200;padding:14px 0;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.header-content{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-family:'Playfair Display',serif;color:var(--secondary);font-weight:800;font-size:28px}
+.logo span{color:var(--light)}
+nav ul{display:flex;gap:18px;list-style:none}
+nav a{color:var(--light);text-decoration:none;font-weight:500;position:relative}
+nav a:after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--secondary);transition:width .25s}
+nav a:hover:after{width:100%}
+.admin-access{background:var(--secondary);color:var(--dark);padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+
+/* Hero */
+.hero{height:68vh;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.35)),url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1600&q=70') center/cover;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px}
+.hero h1{font-family:'Playfair Display',serif;font-size:3.2rem;color:var(--secondary);text-shadow:1px 1px 6px rgba(0,0,0,.5)}
+.hero p{font-size:1.05rem;margin-top:12px;color:rgba(255,255,255,.95)}
+
+/* Buttons */
+.btn{border-radius:999px;padding:12px 20px;display:inline-flex;gap:10px;align-items:center;text-decoration:none;font-weight:700}
+.btn-primary{background:var(--secondary);color:var(--dark);box-shadow:0 6px 18px rgba(212,175,55,.18)}
+.btn-ghost{background:transparent;color:white;border:2px solid rgba(255,255,255,.12)}
+
+/* Section title */
+.section-title{font-family:'Playfair Display',serif;font-size:2rem;margin:48px 0 18px;text-align:center;color:var(--dark)}
+.section-sub{max-width:800px;margin:0 auto;color:var(--gray);text-align:center}
+
+/* Menu */
+.menu-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:30px 0 80px}
+.menu-category{background:#fff;border-radius:12px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.category-header{background:var(--primary);color:#fff;padding:10px 14px;border-radius:8px;font-weight:700;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.menu-items{padding:6px}
+.menu-item{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px dashed #eee}
+.item-info{flex:1;margin-right:12px}
+.item-name{font-weight:700}
+.item-desc{color:var(--gray);font-size:.92rem;margin-top:6px}
+.item-price{font-weight:800;color:var(--primary);min-width:80px;text-align:right}
+.order-btn{background:var(--primary);color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+
+/* Order summary (hidden until items added) */
+.order-summary{position:fixed;right:20px;top:120px;width:340px;background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.12);z-index:999;transform:translateX(20px);opacity:0;pointer-events:none;transition:all .28s}
+.order-summary.visible{transform:translateX(0);opacity:1;pointer-events:auto}
+.order-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.order-title{font-weight:800}
+.order-count{background:var(--primary);color:#fff;padding:6px 10px;border-radius:20px;font-weight:700}
+.order-items{max-height:48vh;overflow:auto;margin-bottom:12px}
+.order-item{display:flex;align-items:center;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed #eee}
+.remove-item{background:transparent;border:none;color:var(--accent);cursor:pointer;font-size:18px;border-radius:50%}
+.order-item-info{flex:1;margin-right:8px}
+.order-item-name{font-weight:700}
+.order-item-quantity{color:var(--gray);font-size:.92rem}
+.order-item-price{font-weight:800;color:var(--primary)}
+.order-total{display:flex;justify-content:space-between;font-weight:800;font-size:1.08rem;padding-top:10px;border-top:2px solid #eee}
+.checkout-btn{width:100%;padding:12px;border-radius:10px;background:var(--secondary);border:none;color:var(--dark);font-weight:800;margin-top:12px;cursor:pointer;box-shadow:0 8px 20px rgba(212,175,55,.15)}
+
+/* Toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:30px;background:var(--success);color:#fff;padding:12px 18px;border-radius:999px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.18);opacity:0;transition:opacity .24s;z-index:2000}
+.toast.show{opacity:1}
+
+/* Testimonials */
+.testimonials{padding:60px 0;background:linear-gradient(90deg,var(--primary),#6B3E10);color:#fff}
+.testimonial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px}
+.testimonial{background:rgba(255,255,255,.07);padding:18px;border-radius:12px;backdrop-filter:blur(4px)}
+.testimonial-text{font-style:italic;margin-bottom:12px}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.author-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--secondary)}
+.author-name{font-weight:700;color:#fff}
+.rating{color:var(--secondary);margin-top:8px}
+
+/* Add testimonial */
+.add-testimonial{background:rgba(255,255,255,.08);padding:18px;border-radius:10px;margin-top:18px}
+.testimonial-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group label{display:block;font-weight:600;margin-bottom:6px;color:#fff}
+.form-group input,.form-group textarea{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff}
+.form-group textarea{min-height:90px;resize:vertical}
+.star{font-size:22px;color:#ddd;cursor:pointer}
+.star.active{color:var(--secondary)}
+.submit-testimonial{grid-column:span 2;padding:10px;border-radius:10px;border:none;background:var(--secondary);color:var(--dark);font-weight:800;cursor:pointer}
+
+/* Contact / Footer */
+.contact-section{padding:56px 0}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.contact-item{display:flex;gap:12px;align-items:flex-start}
+.contact-icon{font-size:20px;color:var(--primary);min-width:36px}
+footer{padding:28px 0;background:#fff;text-align:center;margin-top:20px}
+.footer-content{display:flex;flex-direction:column;gap:6px;align-items:center}
+
+/* Payment modal */
+.payment-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:2000}
+.payment-modal.active{display:flex}
+.payment-content{background:#fff;padding:20px;border-radius:10px;width:92%;max-width:520px;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.payment-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.payment-option{padding:12px;border-radius:10px;border:1px solid #eee;text-align:center;cursor:pointer}
+.payment-option.selected{border-color:var(--primary);background:rgba(139,69,19,.06)}
+.payment-info{background:#f7f7f7;padding:10px;border-radius:8px;margin:10px 0}
+.payment-actions{display:grid;gap:8px}
+
+/* Call Now */
+.call-now{position:fixed;right:20px;bottom:20px;z-index:1500}
+.call-btn{background:#25d366;color:#fff;padding:12px 18px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;box-shadow:0 8px 20px rgba(37,211,102,.18)}
+
+/* Responsive */
+@media(max-width:900px){
+  .header-content{flex-direction:column;gap:10px}
+  .order-summary{right:12px;top:90px;width:88%;max-width:420px}
+  .testimonial-form{grid-template-columns:1fr}
+  .payment-options{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="container header-content">
+    <div class="logo">BaKwAsS <span>CaFe</span></div>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="admin-access" id="openAdminBtn"><i class="fas fa-user-shield"></i>&nbsp;Admin</button>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-content container">
+    <h1>Where Flavor Meets Happiness</h1>
+    <p>Fresh burgers, pasta & desi delights daily — order online or visit us!</p>
+    <div style="margin-top:18px">
+      <a href="#menu" class="btn btn-primary"><i class="fas fa-utensils"></i> View Menu</a>
+      &nbsp;
+      <a href="#contact" class="btn btn-ghost"><i class="fas fa-phone"></i> Call Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- Menu -->
+<section id="menu" class="container">
+  <h2 class="section-title">Our Menu</h2>
+  <p class="section-sub">Tap “Add to Order” to build your cart. The cart appears only after you add an item.</p>
+
+  <div class="menu-categories" id="menuContainer">
+    <!-- JS will populate categories & items -->
+  </div>
+</section>
+
+<!-- Order Summary -->
+<div class="order-summary" id="orderSummary" aria-live="polite">
+  <div class="order-header">
+    <div class="order-title">Your Order</div>
+    <div class="order-count">0 items</div>
+  </div>
+  <div class="order-items"></div>
+  <div class="order-total">
+    <div>Total</div>
+    <div class="total-amount">₹0</div>
+  </div>
+  <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i><div id="toastMessage">Saved</div></div>
+
+<!-- Testimonials -->
+<section id="testimonials" class="testimonials">
+  <div class="container">
+    <h2 class="section-title" style="color:#fff">Customer Testimonials</h2>
+    <p class="section-sub" style="color:rgba(255,255,255,.9)">Read what recent customers say — and add your own review below.</p>
+
+    <div class="testimonial-grid" id="testimonialContainer"></div>
+
+    <div class="add-testimonial">
+      <h3 style="color:#fff;margin-bottom:10px">Share Your Experience</h3>
+      <div class="testimonial-form">
+        <div class="form-group">
+          <label for="reviewerName">Your Name</label>
+          <input id="reviewerName" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label for="reviewerPhoto">Your Photo (optional)</label>
+          <input id="reviewerPhoto" type="file" accept="image/*" />
+        </div>
+        <div class="form-group" style="grid-column:span 2;">
+          <label for="reviewMessage">Your Review</label>
+          <textarea id="reviewMessage" placeholder="Share your experience..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Your Rating</label>
+          <div style="display:flex;gap:8px;align-items:center" id="starWrap">
+            <span class="star" data-rating="1">★</span>
+            <span class="star" data-rating="2">★</span>
+            <span class="star" data-rating="3">★</span>
+            <span class="star" data-rating="4">★</span>
+            <span class="star" data-rating="5">★</span>
+          </div>
+        </div>
+        <button class="submit-testimonial" id="submitTestimonialBtn">Submit Review</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact" class="contact-section container">
+  <h2 class="section-title">Contact Us</h2>
+
+  <div class="contact-grid">
+    <div>
+      <div class="contact-item">
+        <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+        <div>
+          <h4>Address</h4>
+          <div>Foodies Street, Block 7, Gulberg Town, Lahore, Pakistan</div>
+        </div>
+      </div>
+
+      <div class="contact-item" style="margin-top:12px">
+        <div class="contact-icon"><i class="fas fa-phone"></i></div>
+        <div>
+          <h4>Phone</h4>
+          <div>+92 312 4567890</div>
+          <div>+92 42 34567891</div>
+        </div>
+      </div>
+
+      <div class="contact-item" style="margin-top:12px">
+        <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+        <div>
+          <h4>Email</h4>
+          <div>info@bakwasscafe.com</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h4>Opening Hours</h4>
+      <div>Mon – Fri: 12:00 PM – 11:00 PM</div>
+      <div>Sat – Sun: 1:00 PM – 12:00 AM</div>
+
+      <div style="margin-top:18px">
+        <h4>Follow Us</h4>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <a href="#" style="color:var(--primary)"><i class="fab fa-facebook"></i></a>
+          <a href="#" style="color:var(--primary)"><i class="fab fa-instagram"></i></a>
+          <a href="#" style="color:var(--primary)"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call Now -->
+<div class="call-now">
+  <a class="call-btn" id="callBtn" href="tel:+923124567890"><i class="fas fa-phone"></i> CALL NOW</a>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="container footer-content">
+    <div class="logo">BaKwAsS <span>CaFe</span></div>
+    <div>Serving delicious food since 2023</div>
+    <div style="margin-top:8px">&copy; 2023 BaKwAsS CaFe</div>
+  </div>
+</footer>
+
+<!-- Admin Modal (simple) -->
+<div id="adminModal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);z-index:2500">
+  <div style="width:94%;max-width:720px;background:#fff;border-radius:10px;padding:18px;max-height:90vh;overflow:auto">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h3 style="margin:0">Admin Panel</h3>
+      <button onclick="closeAdmin()" style="background:transparent;border:none;font-size:20px;cursor:pointer">&times;</button>
+    </div>
+
+    <div id="adminArea" style="margin-top:12px">
+      <!-- Login form -->
+      <div id="adminLogin">
+        <p>Sign in with your admin Gmail & password (demo)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <input id="adminEmail" placeholder="Email" />
+          <input id="adminPass" placeholder="Password" type="password" />
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" style="background:var(--primary);color:#fff;border-radius:8px" id="adminSignInBtn">Sign in</button>
+          <button onclick="fillDemoAdmin()" class="btn" style="background:var(--secondary);color:var(--dark);border-radius:8px">Fill Demo</button>
+        </div>
+        <p style="color:var(--gray);margin-top:10px">Default: <strong>zakwanhassan@gmail.com</strong> / <strong>87654321</strong></p>
+      </div>
+
+      <!-- Dashboard (hidden until login) -->
+      <div id="adminDashboard" style="display:none;margin-top:8px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button onclick="showAdminTab('menuTab')" class="btn">Menu</button>
+          <button onclick="showAdminTab('testiTab')" class="btn">Testimonials</button>
+          <button onclick="showAdminTab('settingsTab')" class="btn">Business Info</button>
+          <button onclick="showAdminTab('ordersTab')" class="btn">Orders</button>
+          <button onclick="logoutAdmin()" class="btn" style="background:#f44336;color:#fff">Logout</button>
+        </div>
+
+        <div id="adminTabs" style="margin-top:12px">
+          <!-- Menu Tab -->
+          <div id="menuTab" style="display:none">
+            <h4>Menu Management</h4>
+            <div style="margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <input id="newCategoryName" placeholder="New category name (e.g. Drinks)"/>
+              <button onclick="createCategory()" class="btn" style="background:var(--secondary)">&plus; Add Category</button>
+            </div>
+            <div id="categoriesList" style="margin-top:12px"></div>
+
+            <hr style="margin:12px 0"/>
+
+            <h5>Add Item to Category</h5>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">
+              <select id="selectCategoryForItem"></select>
+              <input id="newItemName" placeholder="Item name"/>
+              <input id="newItemPrice" placeholder="Price" type="number"/>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              <input id="newItemDesc" placeholder="Short description"/>
+              <input id="newItemPhoto" placeholder="Photo URL (optional)"/>
+            </div>
+            <div style="margin-top:8px">
+              <button onclick="addItemToCategory()" class="btn" style="background:var(--primary);color:#fff">Add Item</button>
+            </div>
+          </div>
+
+          <!-- Testimonials Tab -->
+          <div id="testiTab" style="display:none">
+            <h4>Testimonials Management</h4>
+            <div id="adminTestimonialsList"></div>
+          </div>
+
+          <!-- Settings Tab -->
+          <div id="settingsTab" style="display:none">
+            <h4>Business Info & Payment</h4>
+            <div style="display:grid;gap:8px">
+              <input id="setBusinessName" placeholder="Business name"/>
+              <input id="setAddress" placeholder="Address"/>
+              <input id="setPhone1" placeholder="Primary phone"/>
+              <input id="setPhone2" placeholder="Secondary phone (optional)"/>
+              <input id="setEmail" placeholder="Contact email"/>
+            </div>
+
+            <h5 style="margin-top:10px">Payment Accounts</h5>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <input id="setEasypaisa" placeholder="Easypaisa number"/>
+              <input id="setJazzcash" placeholder="JazzCash number"/>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">
+              <input id="setVisa" placeholder="Visa account (display)"/>
+              <input id="setMaster" placeholder="MasterCard account (display)"/>
+            </div>
+
+            <div style="margin-top:8px">
+              <button onclick="saveSettings()" class="btn" style="background:var(--secondary);color:var(--dark)">Save Settings</button>
+            </div>
+          </div>
+
+          <!-- Orders Tab -->
+          <div id="ordersTab" style="display:none">
+            <h4>Incoming Orders</h4>
+            <div id="ordersList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="payment-modal">
+  <div class="payment-content">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Complete Payment</h3>
+      <button onclick="closePaymentModal()" style="background:none;border:none;font-size:20px;cursor:pointer">&times;</button>
+    </div>
+
+    <div style="margin-top:10px">
+      <div class="payment-options">
+        <div class="payment-option" data-method="easypaisa"><i class="fas fa-mobile-alt"></i><div>Easypaisa</div></div>
+        <div class="payment-option" data-method="jazzcash"><i class="fas fa-mobile-alt"></i><div>JazzCash</div></div>
+        <div class="payment-option" data-method="visa"><i class="fab fa-cc-visa"></i><div>Visa</div></div>
+        <div class="payment-option" data-method="master"><i class="fab fa-cc-mastercard"></i><div>MasterCard</div></div>
+      </div>
+
+      <div id="paymentDetails" style="display:none;margin-top:12px">
+        <div class="payment-info">
+          <div>Please transfer <strong id="paymentAmountLabel">₹0</strong> to:</div>
+          <div id="paymentAccount" style="margin-top:8px;font-weight:700"></div>
+        </div>
+        <div class="payment-actions">
+          <input id="paymentValue" class="payment-input" type="number" placeholder="Enter amount you sent"/>
+          <input id="paymentProof" type="file" accept="image/*,video/*"/>
+          <button onclick="verifyPayment()" class="submit-payment">Submit & Verify</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   Demo App State (localStorage)
+   ------------------------- */
+const LS = {
+  ADMINS: 'demo_admins',
+  SESSION: 'demo_admin_session',
+  MENU: 'demo_menu',
+  TESTIMONIALS: 'demo_testimonials',
+  SETTINGS: 'demo_settings',
+  ORDERS: 'demo_orders'
+};
+
+// default admin credentials (demo)
+const defaultAdmins = [
+  {email:'zakwanhassan@gmail.com',pass:'87654321'}
+];
+
+// default settings & sample menu/testimonials
+const defaultSettings = {
+  businessName:'BaKwAsS CaFe',
+  address:'Foodies Street, Block 7, Gulberg Town, Lahore, Pakistan',
+  phone1:'+923124567890',
+  phone2:'+924234567891',
+  email:'info@bakwasscafe.com',
+  payments:{easypaisa:'0312 4567890',jazzcash:'0345 6789012',visa:'4921 **** **** 1234',master:'5521 **** **** 5678'}
+};
+
+const defaultMenu = [
+  {id:'c1',name:'Starters',items:[
+    {id:'i1',name:'Chicken Corn Soup',desc:'Creamy soup with chicken and sweet corn',price:450,photo:''},
+    {id:'i2',name:'Crispy Fries',desc:'Golden fried potato fries with seasoning',price:280,photo:''},
+    {id:'i3',name:'Mozzarella Sticks',desc:'Breaded mozzarella with marinara sauce',price:520,photo:''},
+    {id:'i4',name:'Chicken Wings (6 pcs)',desc:'Choice of sauces',price:640,photo:''}
+  ]},
+  {id:'c2',name:'Burgers & Sandwiches',items:[
+    {id:'i5',name:'Classic Beef Burger',desc:'Juicy beef patty with fresh vegetables',price:780,photo:''},
+    {id:'i6',name:'Zinger Burger',desc:'Crispy chicken fillet with spicy mayo',price:720,photo:''},
+    {id:'i7',name:'Grilled Chicken Sandwich',desc:'Grilled chicken breast with avocado spread',price:650,photo:''},
+    {id:'i8',name:'Club Sandwich',desc:'Triple decker with turkey & bacon',price:720,photo:''}
+  ]}
+];
+
+const defaultTestimonials = [
+  {name:'Ayesha R.',photo:'https://randomuser.me/api/portraits/women/65.jpg',message:"The food was absolutely delicious!",rating:5,ts:Date.now()},
+  {name:'Omar K.',photo:'https://randomuser.me/api/portraits/men/32.jpg',message:"I ordered the grilled chicken and it was perfect.",rating:5,ts:Date.now()-3600},
+  {name:'Hina S.',photo:'https://randomuser.me/api/portraits/women/28.jpg',message:"Beautiful ambiance and friendly staff.",rating:4,ts:Date.now()-7200}
+];
+
+/* Initialize localStorage if missing */
+function initStorage(){
+  if(!localStorage.getItem(LS.ADMINS)) localStorage.setItem(LS.ADMINS, JSON.stringify(defaultAdmins));
+  if(!localStorage.getItem(LS.SETTINGS)) localStorage.setItem(LS.SETTINGS, JSON.stringify(defaultSettings));
+  if(!localStorage.getItem(LS.MENU)) localStorage.setItem(LS.MENU, JSON.stringify(defaultMenu));
+  if(!localStorage.getItem(LS.TESTIMONIALS)) localStorage.setItem(LS.TESTIMONIALS, JSON.stringify(defaultTestimonials));
+  if(!localStorage.getItem(LS.ORDERS)) localStorage.setItem(LS.ORDERS, JSON.stringify([]));
+}
+initStorage();
+
+/* Utility */
+function getData(key){ return JSON.parse(localStorage.getItem(key)); }
+function setData(key,val){ localStorage.setItem(key,JSON.stringify(val)); }
+
+/* ---------------------------
+   Render menu & testimonials
+   --------------------------- */
+function renderMenu(){
+  const menu = getData(LS.MENU);
+  const root = document.getElementById('menuContainer');
+  root.innerHTML = '';
+  menu.forEach(cat=>{
+    const card = document.createElement('div');
+    card.className='menu-category';
+    card.innerHTML = `
+      <div class="category-header"><i class="fas fa-utensils"></i> ${cat.name}</div>
+      <div class="menu-items"></div>
+    `;
+    const itemsWrap = card.querySelector('.menu-items');
+    cat.items.forEach(it=>{
+      const row = document.createElement('div');
+      row.className='menu-item';
+      row.innerHTML = `
+        <div class="item-info">
+          <div class="item-name">${it.name}</div>
+          <div class="item-desc">${it.desc||''}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+          <div class="item-price">₹${it.price}</div>
+          <button class="order-btn" data-item="${it.name}" data-price="${it.price}"><i class="fas fa-plus"></i> Add to Order</button>
+        </div>
+      `;
+      itemsWrap.appendChild(row);
+    });
+    root.appendChild(card);
+  });
+
+  // attach order button listeners
+  document.querySelectorAll('.order-btn').forEach(btn=>{
+    btn.onclick = ()=> {
+      const name = btn.dataset.item;
+      const price = parseFloat(btn.dataset.price);
+      addToOrder(name,price);
+      showToast('Item added to your order!');
+    };
+  });
+}
+
+function renderTestimonials(){
+  const t = getData(LS.TESTIMONIALS).sort((a,b)=>b.ts-a.ts);
+  const container = document.getElementById('testimonialContainer');
+  container.innerHTML = '';
+  t.forEach(ti=>{
+    const el = document.createElement('div');
+    el.className='testimonial';
+    el.innerHTML = `
+      <div class="testimonial-text">"${ti.message}"</div>
+      <div class="testimonial-author">
+        <img src="${ti.photo||'https://randomuser.me/api/portraits/lego/1.jpg'}" class="author-avatar" />
+        <div>
+          <div class="author-name">${ti.name}</div>
+          <div class="rating">${getStarRating(ti.rating)}</div>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+/* star rating helper */
+function getStarRating(n){
+  let s='';
+  for(let i=1;i<=5;i++) s += (i<=n ? '★' : '☆');
+  return s;
+}
+
+/* ---------------------------
+   Simple Order system (client)
+   --------------------------- */
+let orderItems = []; // {name,price,quantity,total}
+let orderTotal = 0;
+
+function addToOrder(name, price){
+  const existing = orderItems.find(x=>x.name===name);
+  if(existing){ existing.quantity++; existing.total += price; }
+  else orderItems.push({name,price,quantity:1,total:price});
+  orderTotal += price;
+  updateOrderSummary();
+}
+
+function removeFromOrder(itemName){
+  const idx = orderItems.findIndex(i=>i.name===itemName);
+  if(idx===-1) return;
+  const it = orderItems[idx];
+  if(it.quantity>1){ it.quantity--; it.total -= it.price; }
+  else orderItems.splice(idx,1);
+  orderTotal -= it.price;
+  updateOrderSummary();
+}
+
+function updateOrderSummary(){
+  const orderSummary = document.getElementById('orderSummary');
+  const itemsWrap = orderSummary.querySelector('.order-items');
+  const countEl = orderSummary.querySelector('.order-count');
+  const totalEl = orderSummary.querySelector('.total-amount');
+
+  itemsWrap.innerHTML = '';
+  if(orderItems.length===0){
+    // hide entirely when empty
+    orderSummary.classList.remove('visible');
+    countEl.innerText = '0 items';
+    totalEl.innerText = '₹0';
+    return;
+  }
+  orderItems.forEach(it=>{
+    const el = document.createElement('div');
+    el.className='order-item';
+    el.innerHTML = `
+      <div class="order-item-info">
+        <div class="order-item-name">${it.name}</div>
+        <div class="order-item-quantity">${it.quantity} x ₹${it.price}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="order-item-price">₹${it.total}</div>
+        <button class="remove-item" data-item="${it.name}"><i class="fas fa-times"></i></button>
+      </div>
+    `;
+    itemsWrap.appendChild(el);
+  });
+
+  // remove handlers
+  itemsWrap.querySelectorAll('.remove-item').forEach(btn=>{
+    btn.onclick = ()=> removeFromOrder(btn.dataset.item);
+  });
+
+  const itemCount = orderItems.reduce((s,i)=>s+i.quantity,0);
+  countEl.innerText = `${itemCount} ${itemCount===1?'item':'items'}`;
+  totalEl.innerText = `₹${orderTotal}`;
+  orderSummary.classList.add('visible');
+}
+
+/* Checkout button */
+document.getElementById('checkoutBtn').onclick = ()=>{
+  if(orderItems.length===0){ showToast('Your cart is empty. Add items first.'); return; }
+  openPaymentModal();
+};
+
+/* ---------------------------
+   Payment modal & verification
+   --------------------------- */
+let selectedPaymentMethod = null;
+const paymentModal = document.getElementById('paymentModal');
+const paymentAmountLabel = document.getElementById('paymentAmountLabel');
+const paymentAccount = document.getElementById('paymentAccount');
+const paymentDetails = document.getElementById('paymentDetails');
+
+function openPaymentModal(){
+  const settings = getData(LS.SETTINGS);
+  paymentAmountLabel.innerText = `₹${orderTotal}`;
+  paymentModal.classList.add('active');
+  // attach option clicks
+  document.querySelectorAll('.payment-option').forEach(o=>{
+    o.onclick = ()=>{
+      document.querySelectorAll('.payment-option').forEach(x=>x.classList.remove('selected'));
+      o.classList.add('selected');
+      selectedPaymentMethod = o.dataset.method;
+      paymentAccount.innerText = settings.payments[selectedPaymentMethod] || 'Account not set';
+      paymentDetails.style.display = 'block';
+    };
+  });
+}
+
+function closePaymentModal(){
+  paymentModal.classList.remove('active');
+  selectedPaymentMethod = null;
+  paymentDetails.style.display = 'none';
+  document.getElementById('paymentValue').value = '';
+  document.getElementById('paymentProof').value = '';
+  document.querySelectorAll('.payment-option').forEach(x=>x.classList.remove('selected'));
+}
+
+/* verify payment (demo): check uploaded file exists and amount equals orderTotal */
+function verifyPayment(){
+  const val = parseFloat(document.getElementById('paymentValue').value || 0);
+  const proof = document.getElementById('paymentProof').files[0];
+  if(!selectedPaymentMethod){ showToast('Choose a payment method'); return; }
+  if(!proof){ showToast('Please upload proof of payment'); return; }
+  if(val !== orderTotal){ showToast('Payment amount does not match order total'); return; }
+
+  // Create order record and save
+  const orders = getData(LS.ORDERS);
+  const orderRecord = {
+    id: 'ORD'+Date.now(),
+    items: JSON.parse(JSON.stringify(orderItems)),
+    total: orderTotal,
+    method: selectedPaymentMethod,
+    proofName: proof.name,
+    name: 'Guest', // you can extend to collect customer info
+    time: Date.now(),
+    status: 'Pending'
+  };
+  orders.unshift(orderRecord);
+  setData(LS.ORDERS, orders);
+
+  showToast('Payment submitted. Waiting for verification.');
+  closePaymentModal();
+
+  // reset order
+  orderItems = []; orderTotal = 0; updateOrderSummary();
+  renderOrdersInAdmin();
+}
+
+/* ---------------------------
+   Testimonials add & stars
+   --------------------------- */
+let userRating = 0;
+function initStars(){
+  document.querySelectorAll('#starWrap .star').forEach(s=>{
+    s.onclick = ()=>{
+      userRating = parseInt(s.dataset.rating);
+      document.querySelectorAll('#starWrap .star').forEach(x=>{
+        x.classList.toggle('active', parseInt(x.dataset.rating) <= userRating);
+      });
+    };
+  });
+}
+document.getElementById('submitTestimonialBtn').onclick = async ()=>{
+  const name = document.getElementById('reviewerName').value.trim();
+  const message = document.getElementById('reviewMessage').value.trim();
+  const file = document.getElementById('reviewerPhoto').files[0];
+
+  if(!name || !message || userRating===0){ alert('Please provide name, message and rating'); return; }
+
+  // read file (optional)
+  let photoUrl = '';
+  if(file){
+    photoUrl = URL.createObjectURL(file);
+  } else {
+    photoUrl = 'https://randomuser.me/api/portraits/lego/1.jpg';
+  }
+
+  const all = getData(LS.TESTIMONIALS);
+  all.unshift({name,photo:photoUrl,message,rating:userRating,ts:Date.now()});
+  setData(LS.TESTIMONIALS,all);
+  document.getElementById('reviewerName').value='';document.getElementById('reviewMessage').value='';document.getElementById('reviewerPhoto').value='';
+  userRating=0; document.querySelectorAll('#starWrap .star').forEach(x=>x.classList.remove('active'));
+  renderTestimonials();
+  showToast('Thank you for your review!');
+};
+
+/* ---------------------------
+   Toast helper
+   --------------------------- */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMessage').innerText = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ---------------------------
+   Admin: login & management
+   --------------------------- */
+const adminModal = document.getElementById('adminModal');
+const adminLoginDiv = document.getElementById('adminLogin');
+const adminDashboard = document.getElementById('adminDashboard');
+
+document.getElementById('openAdminBtn').onclick = ()=> {
+  adminModal.style.display='flex';
+  showAdminTab('menuTab');
+};
+
+function closeAdmin(){ adminModal.style.display='none'; document.getElementById('adminEmail').value=''; document.getElementById('adminPass').value=''; logoutAdmin(false); }
+
+/* fill demo credentials */
+function fillDemoAdmin(){ document.getElementById('adminEmail').value='zakwanhassan@gmail.com'; document.getElementById('adminPass').value='87654321'; }
+
+document.getElementById('adminSignInBtn').onclick = ()=>{
+  const email = document.getElementById('adminEmail').value.trim();
+  const pass = document.getElementById('adminPass').value.trim();
+  const admins = getData(LS.ADMINS);
+  if(admins.find(a=>a.email===email && a.pass===pass)){
+    setData(LS.SESSION,{email});
+    adminLoginDiv.style.display='none'; adminDashboard.style.display='block';
+    populateAdminInterface();
+    renderOrdersInAdmin();
+    showToast('Admin signed in');
+  } else alert('Invalid admin credentials');
+};
+
+/* logout */
+function logoutAdmin(userTriggered=true){
+  localStorage.removeItem(LS.SESSION);
+  adminLoginDiv.style.display='block';
+  adminDashboard.style.display='none';
+  if(userTriggered) showToast('Signed out');
+}
+
+/* show admin tabs */
+function showAdminTab(id){
+  document.querySelectorAll('#adminTabs > div').forEach(d=>d.style.display='none');
+  const el = document.getElementById(id);
+  if(el) el.style.display='block';
+}
+
+/* populate admin UI */
+function populateAdminInterface(){
+  // categories
+  const menu = getData(LS.MENU);
+  const catList = document.getElementById('categoriesList');
+  const selectCat = document.getElementById('selectCategoryForItem');
+  catList.innerHTML=''; selectCat.innerHTML='';
+
+  menu.forEach(cat=>{
+    // list with delete button
+    const row = document.createElement('div');
+    row.style.display='flex';row.style.justifyContent='space-between';row.style.alignItems='center';row.style.marginBottom='8px';
+    row.innerHTML = `<div style="font-weight:700">${cat.name} (${cat.items.length})</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick='editCategory("${cat.id}")'>Edit</button>
+        <button class="btn" style="background:#f44336;color:#fff" onclick='deleteCategory("${cat.id}")'>Delete</button>
+      </div>`;
+    catList.appendChild(row);
+
+    const opt = document.createElement('option');
+    opt.value = cat.id; opt.innerText = cat.name;
+    selectCat.appendChild(opt);
+  });
+
+  // admin testimonials list
+  const tList = document.getElementById('adminTestimonialsList');
+  tList.innerHTML = '';
+  getData(LS.TESTIMONIALS).forEach((ti,idx)=>{
+    const div = document.createElement('div');
+    div.style.display='flex';div.style.justifyContent='space-between';div.style.alignItems='center';div.style.padding='8px';div.style.borderBottom='1px solid #eee';
+    div.innerHTML = `<div><strong>${ti.name}</strong><div style="font-size:13px;color:var(--gray)">${ti.message.slice(0,80)}${ti.message.length>80?'...':''}</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick='removeTestimonial(${idx})' style="background:#f44336;color:#fff">Delete</button>
+      </div>`;
+    tList.appendChild(div);
+  });
+
+  // settings fields
+  const s = getData(LS.SETTINGS);
+  document.getElementById('setBusinessName').value = s.businessName || '';
+  document.getElementById('setAddress').value = s.address || '';
+  document.getElementById('setPhone1').value = s.phone1 || '';
+  document.getElementById('setPhone2').value = s.phone2 || '';
+  document.getElementById('setEmail').value = s.email || '';
+  document.getElementById('setEasypaisa').value = s.payments.easypaisa||'';
+  document.getElementById('setJazzcash').value = s.payments.jazzcash||'';
+  document.getElementById('setVisa').value = s.payments.visa||'';
+  document.getElementById('setMaster').value = s.payments.master||'';
+}
+
+/* Category management */
+function createCategory(){
+  const name = document.getElementById('newCategoryName').value.trim();
+  if(!name){ alert('Enter category name'); return; }
+  const menu = getData(LS.MENU);
+  menu.push({id:'c'+Date.now(),name,items:[]});
+  setData(LS.MENU,menu);
+  document.getElementById('newCategoryName').value='';
+  renderMenu(); populateAdminInterface();
+  showToast('Category added');
+}
+function deleteCategory(id){
+  if(!confirm('Delete this category?')) return;
+  let menu = getData(LS.MENU);
+  menu = menu.filter(c=>c.id!==id);
+  setData(LS.MENU,menu);
+  renderMenu(); populateAdminInterface(); showToast('Category removed');
+}
+function editCategory(id){
+  const menu = getData(LS.MENU);
+  const cat = menu.find(c=>c.id===id);
+  if(!cat) return;
+  const newName = prompt('Category name',cat.name);
+  if(newName){ cat.name=newName; setData(LS.MENU,menu); renderMenu(); populateAdminInterface(); showToast('Category updated'); }
+}
+
+/* Add item */
+function addItemToCategory(){
+  const catId = document.getElementById('selectCategoryForItem').value;
+  const name = document.getElementById('newItemName').value.trim();
+  const price = parseFloat(document.getElementById('newItemPrice').value || 0);
+  const desc = document.getElementById('newItemDesc').value.trim();
+  const photo = document.getElementById('newItemPhoto').value.trim();
+  if(!catId || !name || !price){ alert('Choose category, name and price'); return; }
+  const menu = getData(LS.MENU);
+  const cat = menu.find(c=>c.id===catId);
+  cat.items.push({id:'i'+Date.now(),name,desc,price,photo});
+  setData(LS.MENU,menu);
+  document.getElementById('newItemName').value='';document.getElementById('newItemPrice').value='';document.getElementById('newItemDesc').value='';document.getElementById('newItemPhoto').value='';
+  renderMenu(); populateAdminInterface(); showToast('Item added');
+}
+
+/* Testimonials remove (admin) */
+function removeTestimonial(idx){
+  const t = getData(LS.TESTIMONIALS);
+  t.splice(idx,1);
+  setData(LS.TESTIMONIALS,t);
+  populateAdminInterface(); renderTestimonials(); showToast('Testimonial deleted');
+}
+
+/* Settings save */
+function saveSettings(){
+  const s = getData(LS.SETTINGS);
+  s.businessName = document.getElementById('setBusinessName').value.trim();
+  s.address = document.getElementById('setAddress').value.trim();
+  s.phone1 = document.getElementById('setPhone1').value.trim();
+  s.phone2 = document.getElementById('setPhone2').value.trim();
+  s.email = document.getElementById('setEmail').value.trim();
+  s.payments.easypaisa = document.getElementById('setEasypaisa').value.trim();
+  s.payments.jazzcash = document.getElementById('setJazzcash').value.trim();
+  s.payments.visa = document.getElementById('setVisa').value.trim();
+  s.payments.master = document.getElementById('setMaster').value.trim();
+  setData(LS.SETTINGS,s);
+  showToast('Settings saved');
+}
+
+/* Orders admin view & verify */
+function renderOrdersInAdmin(){
+  const list = document.getElementById('ordersList');
+  const orders = getData(LS.ORDERS);
+  list.innerHTML = '';
+  if(orders.length===0){ list.innerHTML='<div style="color:var(--gray)">No orders yet</div>'; return; }
+  orders.forEach(o=>{
+    const div = document.createElement('div');
+    div.style.border='1px solid #eee';div.style.padding='10px';div.style.marginBottom='8px';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between"><div><strong>${o.id}</strong> &nbsp; <small>${new Date(o.time).toLocaleString()}</small></div>
+      <div><strong>₹${o.total}</strong></div></div>
+      <div style="margin-top:8px">${o.items.map(i=>`<div>${i.quantity} x ${i.name} — ₹${i.total}</div>`).join('')}</div>
+      <div style="margin-top:8px">Method: <strong>${o.method}</strong> &nbsp; Proof: ${o.proofName}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" onclick='verifyOrder("${o.id}",true)'>Mark Verified</button>
+        <button class="btn" style="background:#f44336;color:#fff" onclick='verifyOrder("${o.id}",false)'>Reject</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function verifyOrder(id,approve){
+  const orders = getData(LS.ORDERS);
+  const idx = orders.findIndex(x=>x.id===id);
+  if(idx===-1) return;
+  orders[idx].status = approve ? 'Verified' : 'Rejected';
+  setData(LS.ORDERS,orders);
+  renderOrdersInAdmin();
+  showToast(approve ? 'Order verified' : 'Order rejected');
+}
+
+/* simple remove testimonial from admin */
+function removeTestimonial(index){ const t=getData(LS.TESTIMONIALS); t.splice(index,1); setData(LS.TESTIMONIALS,t); renderTestimonials(); populateAdminInterface(); }
+
+/* On load */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderMenu(); renderTestimonials(); initStars();
+
+  // wire admin tab rendering
+  document.querySelectorAll('#adminTabs > div').forEach(d=>d.style.display='none');
+  // start hidden cart
+  document.getElementById('orderSummary').classList.remove('visible');
+  // smooth anchors
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.onclick = (e)=>{
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if(t) window.scrollTo({top:t.offsetTop-80,behavior:'smooth'});
+    };
+  });
+});
+
+/* helper: render orders on admin open */
+function populateAdminPanelWhenOpen(){
+  const session = getData(LS.SESSION);
+  if(session){ adminLoginDiv.style.display='none'; adminDashboard.style.display='block'; populateAdminInterface(); renderOrdersInAdmin(); }
+}
+
+/* open admin on modal open */
+document.getElementById('openAdminBtn').onclick = ()=>{
+  adminModal.style.display='flex';
+  populateAdminPanelWhenOpen();
+};
+
+/* close admin by clicking overlay close (above) */
+document.querySelector('#adminModal').addEventListener('click', (e)=>{
+  if(e.target.id === 'adminModal') closeAdmin();
+});
+
+/* initial admin display state if logged in */
+if(getData(LS.SESSION)) populateAdminPanelWhenOpen();
+
+</script>
+</body>
+</html>
